@@ -33,10 +33,16 @@ For CPU execution, install `requirements.txt` alone. The bundled bank is ready f
 
 ## Build Design Bank
 
-**Start from the public corpus.** The original dataset contains 29,650 designs. We used the 26,618 size-3 entries in our training split, kept the lowest stored loss for each distinct topology, and retained those with loss below 0.2. This gives 134 designs. The eight lowest-loss designs also serve as anchors. Download the organizer's HDF5 file to rebuild this part of the bank. [Differometor-30k dataset](https://github.com/artificial-scientist-lab/Learn2Design-2026/tree/1dc4d6e7d0ff656555f48bcf3c22a4d284779386/dataset)
+**Start from a design corpus.** Supply an HDF5 file in the Differometor-30k format. The builder scans the input for 3×3 designs with finite stored loss below 0.2, keeps the lowest-loss entry for each distinct topology, and uses up to eight of those entries as anchors. [Dataset format](https://github.com/artificial-scientist-lab/Learn2Design-2026/tree/1dc4d6e7d0ff656555f48bcf3c22a4d284779386/dataset)
 
 ```bash
-python build_design_bank.py corpus --dataset /path/to/dataset.h5 --output runs/public.json.gz
+python build_design_bank.py corpus --dataset /path/to/designs.h5 --output runs/bank.json.gz
+```
+
+To reproduce the poster's 134 public designs, use the original 29,650-entry dataset and the supplied training split. The CSV selects 26,618 rows by their positions in that dataset. A custom split uses the same `start,stop` columns with zero-based indices and an exclusive stop.
+
+```bash
+python build_design_bank.py corpus --dataset /path/to/dataset.h5 --train-ranges assets/train_ranges.csv --output runs/public.json.gz
 ```
 
 **Generate and solve another topology.** Supply a seed for a fresh 3×3 topology, edit one interior cell of a bank design, or pass a known layout with `--topology`. Cells are numbered 1–9 in row-major order. Each command solves its target using the input bank and writes a new snapshot. A distinct topology enters the snapshot when its best feasible loss is below 0.2. An accepted design is available as a donor on the next call.

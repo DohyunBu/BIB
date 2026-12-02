@@ -1,32 +1,38 @@
 import csv
-import hashlib
 
 import h5py
 import numpy as np
 from dfbench.problems.uifo import topology_from_string
 from differometor.setups import constrain_inter_grid_cell_spaces, uifo
 
-from .bank import ASSETS, LOSS_CUTOFF
+from .bank import LOSS_CUTOFF
 from .inference import make_objective, solve
 
-CORPUS_SHA256 = "149f6aac17aff2e33750b4e1b6cebd3cef1c39d47ae49a3a7ed77315cb7838a7"
 PROPERTIES = ("reflectivity", "tuning", "db", "angle", "power", "mass", "length")
 
 
-def public_designs(dataset):
-    with open(dataset, "rb") as stream:
-        if hashlib.file_digest(stream, "sha256").hexdigest() != CORPUS_SHA256:
-            raise ValueError("The training split belongs to the original Differometor-30k dataset")
+def entry_ranges(count, train_ranges):
+    if train_ranges is None:
+        yield 0, count
+        return
+    with open(train_ranges, newline="") as stream:
+        for row in csv.DictReader(stream):
+            start, stop = int(row["start"]), int(row["stop"])
+            if not 0 <= start <= stop <= count:
+                raise ValueError(f"Training interval [{start}, {stop}) exceeds the dataset of {count} entries")
+            yield start, stop
+
+
+def public_designs(dataset, train_ranges=None):
     ranked = []
     with h5py.File(dataset, "r") as source:
-        with (ASSETS / "train_ranges.csv").open() as stream:
-            for interval in csv.DictReader(stream):
-                start, stop = int(interval["start"]), int(interval["stop"])
-                for index, row in enumerate(source["entries"][start:stop], start):
-                    loss = float(row["loss"])
-                    if np.isfinite(loss) and loss < LOSS_CUTOFF:
-                        ranked.append((loss, row["topology_string"].decode(), index,
-                                       int(row["param_offset"]), int(row["param_length"])))
+        entries = source["entries"]
+        for start, stop in entry_ranges(len(entries), train_ranges):
+            for index, row in enumerate(entries[start:stop], start):
+                loss = float(row["loss"])
+                if row["size"] == 3 and np.isfinite(loss) and loss < LOSS_CUTOFF:
+                    ranked.append((loss, row["topology_string"].decode(), index,
+                                   int(row["param_offset"]), int(row["param_length"])))
         designs = []
         seen = set()
         for loss, topology, index, offset, length in sorted(ranked):
@@ -72,7 +78,7 @@ def collect(bank, *, topology=None, topology_seed=None, parent=None, cell=None, 
         return bank, result, "No feasible design below the loss cutoff"
     if result["topology"] in existing:
         return bank, result, "Topology already represented"
-    design = {"entry_index": max(row["entry_index"] for row in bank) + 1,
+    design = {"entry_index": max((row["entry_index"] for row in bank), default=-1) + 1,
               "topology": result["topology"], "saved_loss": loss,
               "optimization_pairs": objective.optimization_pairs, "physical_params": result["physical_params"],
               "source": source, "seed": seed}

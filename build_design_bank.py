@@ -9,6 +9,7 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     corpus = commands.add_parser("corpus", help="Curate the public training designs")
     corpus.add_argument("--dataset", required=True)
+    corpus.add_argument("--train-ranges", help="Optional CSV of zero-based, half-open entry ranges (start,stop)")
     corpus.add_argument("--output", type=new_output, required=True)
     extend = commands.add_parser("extend", help="Generate or specify one topology and solve it")
     extend.add_argument("--bank", default=DEFAULT_BANK)
@@ -23,7 +24,7 @@ def main():
     extend.add_argument("--output", type=new_output, required=True)
     args = parser.parse_args()
     if args.command == "corpus":
-        bank = public_designs(args.dataset)
+        bank = public_designs(args.dataset, args.train_ranges)
     else:
         if args.parent is None and (args.cell is not None or args.component is not None):
             parser.error("--cell and --component require --parent")
