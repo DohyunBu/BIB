@@ -1,4 +1,4 @@
-# Better to Initialize Better.
+# Better to Initialize Better
 
 This repository provides the implementation of **Better to Initialize Better** by Team .bib (Jinah Lee, Dohyun Bu, and Yujung Byun), a Learn2Design 2026 finalist selected to present at the NeurIPS 2026 workshop in Sydney. [NeurIPS poster session](https://neurips.cc/virtual/2026/loc/sydney/181067)
 
