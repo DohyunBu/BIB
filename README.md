@@ -82,7 +82,6 @@ BIB().optimize(objective, random_seed=42)
 
 ## Benchmark
 
-
 The poster compares random and corpus initialization with the same SLSQP solver on four unseen topologies, two seeds each, and a 30-minute budget. Corpus initialization achieved a lower final feasible loss in all eight pairs. On the ten Round 4 targets, Team .bib's one-hour mean feasible loss was at most −0.277, ahead of at least 95 of 109 opponents' official four-hour means. These measurements come from the competition implementation. [Poster](assets/L2D.pdf) · [Organizer's benchmark and results](https://github.com/artificial-scientist-lab/Learn2Design-2026)
 
 The public corpus is distributed by Artificial Scientist Lab. Its license is included with the derived assets. [Corpus license](assets/CORPUS_LICENSE.txt)
